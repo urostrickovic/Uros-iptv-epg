@@ -1,10 +1,17 @@
-
 name: Update EPG
 
 on:
   schedule:
     - cron: '0 */8 * * *'
   workflow_dispatch:
+  # Run the updater when its code or workflow changes. The output commit
+  # touches only Uros.xml.gz, so it will not trigger another run.
+  push:
+    branches:
+      - main
+    paths:
+      - update_epg.py
+      - .github/workflows/update-epg.yml
 
 permissions:
   contents: write
@@ -21,6 +28,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Validate updater syntax
+        run: python -m py_compile update_epg.py
 
       - name: Refresh EPG
         run: python update_epg.py
